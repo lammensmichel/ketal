@@ -1,5 +1,5 @@
-import {PlayerModel} from "./player.model";
-import {CardType} from "./card-type.model";
+import { CardType } from "./card-type.model";
+import { PlayerModel } from "./player.model";
 
 export interface Game {
     players: PlayerModel[] ;
@@ -8,5 +8,8 @@ export interface Game {
     phase: number;
     drinkingCards: CardType[];
     givingCards: CardType[];
-    activePlayer: PlayerModel | undefined
+    activePlayer: PlayerModel | undefined;
+    id: string;
+    cardDeck :Array<CardType>;
+    
 }

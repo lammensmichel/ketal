@@ -1,10 +1,11 @@
 
 import { Injectable } from "@angular/core";
+import { GameService } from "src/app/services/game/game.service";
 import { LocalService } from "../../services/local/local.service";
 import { CardType } from "../_models/card-type.model";
 import { CardValueEnum } from "../_models/enums/card_value.enum";
 import { SuitsEnum } from "../_models/enums/suits.enum";
-import {PlayerHelperService} from "./player.helper";
+import { PlayerHelperService } from "./player.helper";
 
 @Injectable({
   providedIn: 'root',
@@ -15,15 +16,14 @@ export class CardDeckHelperService {
   public possibleSuits: string[] = Object.values(SuitsEnum);
   public possibleValues: string[] = Object.values(CardValueEnum);
 
-  public createdCardDeck: Array<CardType> = [];
+  
 
 
   constructor(
     public localSrv: LocalService,
-    public  playerSrv: PlayerHelperService
+    public  playerSrv: PlayerHelperService,
+    public gameSrv: GameService
   ) {
-    const sessionCardDeck = JSON.parse(this.localSrv.getData('cardDeck') as string);
-    this.createdCardDeck = sessionCardDeck ? sessionCardDeck : [];
   }
 
 
@@ -47,17 +47,23 @@ export class CardDeckHelperService {
   public constructDeck(): Array<CardType> {
     this.resetCards();
     let deck = new Array<CardType>();
-
     this.constructOneDeck(deck);
-    if(this.playerSrv.players.length > 10 )  this.constructOneDeck(deck);
-
-    this.localSrv.saveData('cardDeck', JSON.stringify(deck));
-
+    if (this.gameSrv.game?.players && this.gameSrv.game.players.length > 10) {
+      this.constructOneDeck(deck);
+      }
+    if(this.gameSrv.game?.cardDeck ){
+      this.gameSrv.game.cardDeck = deck;
+      this.gameSrv.refreshSession();
+    }
     return deck;
   }
 
   public getRandomCard(): CardType {
-    const deck = JSON.parse(this.localSrv.getData('cardDeck') as string)
+    const deck = this.gameSrv.game?.cardDeck;
+
+    if (!deck) {
+      throw new Error('Card deck is not initialized');
+    }
     const card = deck[Math.floor(Math.random() * deck.length)];
 
     const toDelete = deck.indexOf(card, 0);
@@ -65,15 +71,18 @@ export class CardDeckHelperService {
     if (toDelete > -1) {
       deck.splice(toDelete, 1);
     }
-
-    this.localSrv.saveData('cardDeck', JSON.stringify(deck));
+    if(this.gameSrv.game){
+      this.gameSrv.game.cardDeck = deck;
+      this.gameSrv.refreshSession();
+    }
 
     return card;
   }
 
   public resetCards(): void {
-    this.createdCardDeck = [];
-    this.localSrv.saveData('cardDeck', JSON.stringify(this.createdCardDeck));
-
+    if(this.gameSrv.game){
+      this.gameSrv.game.cardDeck = [];
+      this.gameSrv.refreshSession();
+    }
   }
 }

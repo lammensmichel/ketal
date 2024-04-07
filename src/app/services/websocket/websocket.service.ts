@@ -1,27 +1,31 @@
 import { Injectable } from '@angular/core';
 import { Socket } from 'ngx-socket-io';
 import { Observable } from 'rxjs';
-import { Room } from 'src/app/_shared/_models/room.model';
+import { Game } from 'src/app/_shared/_models/game.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WebsocketService {
   constructor(private socket: Socket) {}
+  
 
-  getRooms(): Observable<Room[]> {
-    return this.socket.fromEvent('rooms');
+  getGame(): Observable<Game> {
+    return this.socket.fromEvent('game');
+  }
+  createGame(game: Game) {
+    this.socket.emit('create-game', game);
   }
 
-  createRoom(room: Room) {
-    this.socket.emit('create-room', room);
+  updateGame(game: Game){
+    this.socket.emit('update-game', game);
   }
 
-  joinRoom(room: Room) {
-    this.socket.emit('join-room', room);
+  joinGame(game: Game) {
+    this.socket.emit('join-game', game);
   }
 
-  deleteRoom(room: Room) {
-    this.socket.emit('delete-room', room);
+  deleteGame(game: Game) {
+    this.socket.emit('delete-game', game);
   }
 }

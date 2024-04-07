@@ -1,19 +1,18 @@
-import {ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit} from '@angular/core';
-import {Subscription} from "rxjs";
-import {String} from 'typescript-string-operations';
-import {CardService} from "../../../services/card/card.service";
-import {GameService} from "../../../services/game/game.service";
-import {LocalService} from "../../../services/local/local.service";
-import {CardDeckHelperService} from "../../_helpers/card-deck.helper";
-import {PlayerHelperService} from "../../_helpers/player.helper";
-import {CardType} from '../../_models/card-type.model';
-import {ColorsEnum} from '../../_models/enums/color.enum';
-import {DrinkChoiceEnum} from '../../_models/enums/drink_choice.enum';
-import {InAndOutEnum} from '../../_models/enums/in_out.enum';
-import {PlusOrMinusEnum} from '../../_models/enums/plus_minus.enum';
-import {SuitsEnum} from '../../_models/enums/suits.enum';
-import {Game} from '../../_models/game.model';
-import {PlayerModel} from '../../_models/player.model';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from "rxjs";
+import { String } from 'typescript-string-operations';
+import { CardService } from "../../../services/card/card.service";
+import { GameService } from "../../../services/game/game.service";
+import { LocalService } from "../../../services/local/local.service";
+import { CardDeckHelperService } from "../../_helpers/card-deck.helper";
+import { PlayerHelperService } from "../../_helpers/player.helper";
+import { CardType } from '../../_models/card-type.model';
+import { ColorsEnum } from '../../_models/enums/color.enum';
+import { DrinkChoiceEnum } from '../../_models/enums/drink_choice.enum';
+import { InAndOutEnum } from '../../_models/enums/in_out.enum';
+import { PlusOrMinusEnum } from '../../_models/enums/plus_minus.enum';
+import { SuitsEnum } from '../../_models/enums/suits.enum';
+import { PlayerModel } from '../../_models/player.model';
 
 @Component({
   selector: 'app-footer',
@@ -21,14 +20,10 @@ import {PlayerModel} from '../../_models/player.model';
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent implements OnInit, OnDestroy {
-  game: Game | undefined;
 
   gameSubs: Subscription | undefined;
   public currentCard: CardType | undefined;
 
-  public drinkingCards: Array<CardType> = [];
-  public givingCards: Array<CardType> = [];
-  public activeTurn: number = 0;
 
 
   constructor(public localSrv: LocalService,
@@ -42,6 +37,8 @@ export class FooterComponent implements OnInit, OnDestroy {
 
   }
 
+  ngOnInit() {}
+
   getLowerCardVal(firstVal: number, secondVal: number): number {
     return firstVal > secondVal ? secondVal : firstVal;
   }
@@ -51,7 +48,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   }
 
   gotSwallowNumber(currentCard: CardType, playerId: string) {
-    const currentPlayer = this.gameSrv.game.players.find((player: PlayerModel) => player.id === playerId);
+    const currentPlayer = this.gameSrv.game?.players.find((player: PlayerModel) => player.id === playerId);
     let previousCard: CardType | undefined;
     let previousCardValue: number = 0;
     let newValue: number = 0;
@@ -64,7 +61,7 @@ export class FooterComponent implements OnInit, OnDestroy {
     let currentPlayerChoice: string | undefined;
 
     if (currentPlayer) {
-      switch (this.gameSrv.game.turn) {
+      switch (this.gameSrv.game?.turn) {
         case 1 :
           if ((currentPlayer?.choice[DrinkChoiceEnum.Color] === ColorsEnum.Red && currentCard.suit !== SuitsEnum.Diams && currentCard.suit !== SuitsEnum.Hearts) ||
             (currentPlayer?.choice[DrinkChoiceEnum.Color] === ColorsEnum.Black && currentCard.suit !== SuitsEnum.Spades && currentCard.suit !== SuitsEnum.Clubs)) {
@@ -130,28 +127,28 @@ export class FooterComponent implements OnInit, OnDestroy {
   }
 
   pickCard() {
-    if (this.game && this.game.activePlayer) {
+    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.gameSrv.game) {
       this.currentCard = this.cardDeckHelperService.getRandomCard();
-      this.gotSwallowNumber(this.currentCard, this.game.activePlayer.id);
+      this.gotSwallowNumber(this.currentCard, this.gameSrv.game.activePlayer.id);
 
-      this.gameSrv.addCardToPlayer(this.currentCard, this.game.activePlayer.id);
+      this.gameSrv.addCardToPlayer(this.currentCard, this.gameSrv.game.activePlayer.id);
 
       this.gameSrv.refreshSession();
 
 
-      const currentIndex = this.game.players.findIndex(player => player.id === this.game?.activePlayer?.id);
+      const currentIndex = this.gameSrv.game.players.findIndex(player => player.id === this.gameSrv.game?.activePlayer?.id);
 
-      if (currentIndex === -1 || currentIndex === this.game.players.length - 1) {
+      if (currentIndex === -1 || currentIndex === this.gameSrv.game.players.length - 1) {
         this.gameSrv.game.activePlayer = undefined;
       } else {
-        this.gameSrv.game.activePlayer = this.game.players[currentIndex + 1];
+        this.gameSrv.game.activePlayer = this.gameSrv.game.players[currentIndex + 1];
       }
 
       this.gameSrv.refreshSession();
 
       let existsUndefinedValue: boolean = false;
       this.gameSrv.game.players.forEach((player) => {
-        switch (this.gameSrv.game.turn) {
+        switch (this.gameSrv.game?.turn) {
           case 1:
             if (String.isNullOrWhiteSpace(player.choice[DrinkChoiceEnum.Color])) {
               existsUndefinedValue = true;
@@ -197,21 +194,21 @@ export class FooterComponent implements OnInit, OnDestroy {
 
 
   plusOrMinus(selection: string) {
-    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.game) {
+    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.gameSrv.game) {
       this.gameSrv.setCardChoice(DrinkChoiceEnum.PlusOrMinus, selection, this.gameSrv.game.activePlayer.id)
       this.pickCard();
     }
   }
 
   inOut(selection: string) {
-    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.game) {
+    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.gameSrv.game) {
       this.gameSrv.setCardChoice(DrinkChoiceEnum.InAndOut, selection, this.gameSrv.game.activePlayer.id)
       this.pickCard();
     }
   }
 
   chooseSuit(selection: string) {
-    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.game) {
+    if (this.gameSrv.game && this.gameSrv.game.activePlayer && this.gameSrv.game) {
       this.gameSrv.setCardChoice(DrinkChoiceEnum.Suit, selection, this.gameSrv.game.activePlayer.id)
       this.pickCard();
     }
@@ -267,40 +264,23 @@ export class FooterComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit() {
-    this.gameSrv.gameSubject?.subscribe((game) => {
-      this.game = game;
-      if (this.game) {
-        if (!this.game.activePlayer) {
-          this.game.activePlayer = this.game.players[0];
-        }
 
-        this.activeTurn = this.game.turn;
-        this.drinkingCards = this.game.drinkingCards;
-        this.givingCards = this.game.givingCards;
-      }
-    })
-  }
 
   public hasPlayers(): boolean {
-    return this.playerHelper?.players?.length > 0;
+    if(!this.gameSrv.game) return false; 
+    return this.gameSrv.game.players.length > 0 ;
+  
   }
 
   public beginGame(): void {
     this.cardDeckHelperService.constructDeck();
 
-    if (!this.gameSrv.game) {
-      const players: Array<PlayerModel> = JSON.parse(this.localSrv.getData('players') as string)
-      this.gameSrv.game = {
-        players: players,
-        maxTurnCount: players.length * 4,
-        turn: 1,
-        phase: 1,
-        drinkingCards: [],
-        givingCards: [],
-        activePlayer: players[0]
-      } as Game;
+    if (this.gameSrv.game) {
+      this.gameSrv.game.maxTurnCount = this.gameSrv.game.players.length * 4;
+      this.gameSrv.game.activePlayer= this.gameSrv.game.players[0];
+      this.gameSrv.refreshSession();
     }
+    
   }
 
   ngOnDestroy() {
@@ -308,3 +288,5 @@ export class FooterComponent implements OnInit, OnDestroy {
   }
 
 }
+
+

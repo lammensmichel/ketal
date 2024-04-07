@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Room } from 'src/app/_shared/_models/room.model';
 import { WebsocketService } from 'src/app/services/websocket/websocket.service';
-import { v4 as uuidv4 } from 'uuid';
 
 @Component({
   selector: 'app-game-room',
@@ -24,11 +23,11 @@ export class GameRoomComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.websocketService.getRooms().subscribe((rooms: Room[]) => {
+  /*socketService.getRooms().subscribe((rooms: Room[]) => {
       this.rooms = rooms;
-    });
+    });*/
   }
-
+/*
   createRoom() {
     const newRoomName = this.roomForm.value.newRoomName;
     const newRoomDescription = this.roomForm.value.newRoomDescription;
@@ -46,5 +45,5 @@ export class GameRoomComponent implements OnInit {
 
   deleteRoom(room: Room) {
     this.websocketService.deleteRoom(room);
-  }
+  }*/
 }

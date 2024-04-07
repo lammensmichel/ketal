@@ -39,33 +39,38 @@ const socketIoOptions = {
 const io = socketIo(server, socketIoOptions);
 
 
-let rooms = [];
+let games = [];
 
 io.on('connection', (socket) => {
-  socket.emit('rooms', rooms);
+  socket.emit('game', games);
 
-  socket.on('delete-room', (roomDeleted) => {
-    console.log('delete-room', roomDeleted);
-    rooms = rooms.filter((room) => room.id !== roomDeleted.id);
-    io.emit('rooms', rooms);
+  socket.on('delete-game', (gameDeleted) => {
+    console.log('delete-game', gameDeleted);
+    games = games.filter((game) => game.id !== gameDeleted.id);
+    io.emit('game', games);
   });
 
-  socket.on('create-room', (room) => {
-    console.log('create-room', room);
-    rooms.push(room);
-    io.emit('rooms', rooms);
+  socket.on('create-game', (game) => {
+    console.log('create-game', game);
+    games[game.id] = game;
+    io.emit('game', game);
   });
 
-  socket.on('join-room', (roomName) => {
-    console.log('join-room', roomName);
+  socket.on('update-game', (game) => {
+    console.log('update game', game);
+    games[game.id] = game;
+    io.emit('game', game);
+  });
+
+
+  socket.on('join-game', (gameID) => {
+    console.log('join-game', gameID);
     // Vérifiez si le salon existe
-    const room = rooms.find((r) => r.id === roomName.id);
-    if (room) {
-      // Vous pouvez également émettre un événement pour confirmer que l'utilisateur a rejoint le salon
-      socket.emit('room-joined', roomName);
+    const game = games[gameID];
+    if (game) {
+      socket.emit('game-joined', game);
     } else {
-      // Salon inexistant, vous pouvez émettre un message d'erreur ou effectuer une autre action
-      socket.emit('room-not-found', roomName);
+      socket.emit('game-not-found', game);
     }
   });
 
