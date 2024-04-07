@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
+import { environment } from 'src/environments/environment';
 import { String } from 'typescript-string-operations';
 import { LanguageService } from '../../_helpers/language.helper';
 import { Language } from '../../_models/language.model';
@@ -12,6 +13,7 @@ import { Language } from '../../_models/language.model';
 })
 export class HeaderComponent {
   public languageForm: FormGroup;
+  public socketIoUrl = environment.socketIoUrl;
   /**
    *
    */

@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { PlayerHelperService } from 'src/app/_shared/_helpers/player.helper';
 import { PlayerModel } from 'src/app/_shared/_models/player.model';
+import { GameService } from 'src/app/services/game/game.service';
 import { LocalService } from 'src/app/services/local/local.service';
 import { String } from 'typescript-string-operations';
 
@@ -20,14 +21,15 @@ export class PlayersListComponent {
   constructor(
     private fb: FormBuilder,
     public playerHelper: PlayerHelperService,
+    public gameSrv: GameService,
     public localService: LocalService,
     public translate: TranslateService,
   ) {
     const localPlayer = JSON.parse(
       this.localService.getData('players') as string
     );
-    if (localPlayer) {
-      this.playerHelper.players = localPlayer;
+    if (localPlayer && this.gameSrv.game) {
+      this.gameSrv.game.players = localPlayer;
     }
     this.playersForm = this.fb.group({
       newPlayer: ['', Validators.required],
@@ -41,16 +43,12 @@ export class PlayersListComponent {
 
     if (this.playersForm.valid && !String.isNullOrWhiteSpace(this.playersForm.controls['newPlayer'].value)) {
       this.playerHelper.addPlayer(this.playersForm.value.newPlayer);
-      this.localService.saveData(
-        'players',
-        JSON.stringify(this.playerHelper.players)
-      );
       this.playersForm.reset();
     }
   }
 
   public getPlayers(): PlayerModel[] {
-    return this.playerHelper.players;
+    return this.gameSrv.game ? this.gameSrv.game.players : [];
   }
 
   public beginGame(): void {
@@ -58,7 +56,8 @@ export class PlayersListComponent {
   }
 
   public hasPlayers(): boolean {
-    return this.playerHelper?.players?.length > 0;
+    if(!this.gameSrv.game) return false;
+    return this.gameSrv.game?.players?.length > 0;
   }
 
   public getNewPlayerInputPlaceholder(): string {

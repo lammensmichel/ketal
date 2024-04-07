@@ -1,14 +1,23 @@
 <div class="container text-center my-4">
-<form [formGroup]="languageForm">
-  <div class="row position-absolute top-0 end-12">
-    <div class="col-12">
-      <select id="language-select form-select-sm" class="form-select" formControlName="selectedLanguage"
-        (change)="onLanguageChange()">
-        <option *ngFor="let lang of getPossibleLanguages()" [value]="lang.shortName"> {{lang.name}}</option>
-      </select>
+  <form [formGroup]="languageForm">
+    <div class="row position-absolute top-0 end-12">
+      <div class="col-12">
+        <select id="language-select form-select-sm" class="form-select" formControlName="selectedLanguage"
+          (change)="onLanguageChange()">
+          <option *ngFor="let lang of getPossibleLanguages()" [value]="lang.shortName"> {{lang.name}}</option>
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <div class="row align-items-center">
+    <div class="col-8 d-flex justify-content-center align-items-center">
+      <h1 class="display-4 font-monospace" style="font-variant: small-caps;" [translate]="'Label_App_¨Title'">Ketal</h1>
+      <p class="lead" [translate]="'Label_App_Subtitle'">Grosse Guinze Generator</p>
+    </div>
+
+    <div class="col-4 d-flex justify-content-end align-items-start">
+      <qrcode [qrdata]="socketIoUrl" [width]="128" [errorCorrectionLevel]="'M'"></qrcode>
     </div>
   </div>
-</form>
-    <h1 class="display-4 font-monospace" style="font-variant: small-caps;" [translate]="'Label_App_¨Title'"></h1>
-    <p class="lead" [translate]="'Label_App_Subtitle'"></p>
 </div>

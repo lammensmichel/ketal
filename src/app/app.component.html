@@ -2,9 +2,9 @@
 
 <div class="container d-flex gap-1 justify-content-center w-100">
     <!-- Display the player choices -->
-    <app-players-list *ngIf="!this.gameSrv.game"></app-players-list>
+    <app-players-list *ngIf="this.gameSrv.game?.activePlayer === undefined"></app-players-list>
     <!-- Guinze -->
-    <app-game class="flex-grow-1" *ngIf="this.gameSrv.game"></app-game>
+    <app-game class="flex-grow-1" *ngIf="this.gameSrv.game?.activePlayer !== undefined"></app-game>
 </div>
 
 <app-footer></app-footer>

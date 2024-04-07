@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { Game } from 'src/app/_shared/_models/game.model';
 import { PlayerModel } from 'src/app/_shared/_models/player.model';
 import { CardService } from "../../../services/card/card.service";
 import { GameService } from "../../../services/game/game.service";
@@ -11,7 +10,6 @@ import { GameService } from "../../../services/game/game.service";
 })
 export class GameComponent implements OnInit {
   public playerCount: number = 0;
-  public game: Game | undefined;
 
   constructor(
     public gameSrv: GameService,
@@ -19,12 +17,14 @@ export class GameComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.playerCount = this.gameSrv.game.players.length;
-    this.gameSrv.game.maxTurnCount = this.playerCount * 4;
-    this.game = this.gameSrv.game;
+    if(this.gameSrv.game){
+      this.playerCount = this.gameSrv.game.players.length;
+      this.gameSrv.game.maxTurnCount = this.playerCount * 4;
+    }
   }
 
   getSwallowCnt(player: PlayerModel, absolute: boolean = false) {
+    if(!this.gameSrv.game){return [] ;}
     const { activePlayer, drinkingCards, givingCards, phase, players } = this.gameSrv.game;
     const currentIndex = players.findIndex(player => player.id === activePlayer?.id);
     const previousPlayer = currentIndex === 0 ? players[players.length - 1] : players[currentIndex - 1];
@@ -52,5 +52,6 @@ export class GameComponent implements OnInit {
     }
 
     return maybeAbs(cntNbSwallow);
+
   }
 }
